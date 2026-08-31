@@ -128,7 +128,7 @@ function buildHtml({ empresa, periodo, ranking }) {
       </div>
       ${restoHtml}
     </div>
-    <div class="footer">Gerado automaticamente • ReputaAI</div>
+    <div class="footer">${escapeHtml(periodo || "")}</div>
   </div>
 </body>
 </html>`;
