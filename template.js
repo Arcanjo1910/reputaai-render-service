@@ -78,8 +78,8 @@ function buildHtml({ empresa, periodo, ranking }) {
 
   .headline{ text-align:center; margin-top:34px; }
   .headline h2{ font-family:"Fraunces", Georgia, serif; font-weight:600; font-size:56px; text-wrap:balance; }
-  .headline .company{ margin-top:16px; font-size:30px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:#9C8CE8; }
-  .headline .period{ margin-top:6px; font-size:26px; color:#93A0BE; }
+  .headline .company{ margin-top:20px; font-size:30px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:#9C8CE8; }
+  .headline .period{ margin-top:18px; font-size:24px; color:#93A0BE; }
 
   .content{ flex:1; display:flex; flex-direction:column; justify-content:center; gap:44px; }
 
