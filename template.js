@@ -118,7 +118,6 @@ function buildHtml({ empresa, periodo, ranking }) {
     <div class="headline">
       <h2>Ranking semanal de avaliações</h2>
       <div class="company">${escapeHtml(empresa || "")}</div>
-      <div class="period">${escapeHtml(periodo || "")}</div>
     </div>
     <div class="content">
       <div class="podium">
