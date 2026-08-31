@@ -48,6 +48,11 @@ app.post("/render", async (req, res) => {
     return res.status(400).json({ error: "empresa e ranking (array não vazio) são obrigatórios" });
   }
 
+  // ?format=base64 devolve { mediaBase64, mimeType } em JSON em vez do PNG binário.
+  // Existe porque o Code node do n8n (sandbox novo) não tem nenhuma função suportada
+  // pra converter binário em base64 — então geramos o base64 aqui, uma vez só.
+  const formatoBase64 = req.query.format === "base64";
+
   await acquireSlot();
   let page;
   try {
@@ -56,8 +61,12 @@ app.post("/render", async (req, res) => {
     const html = buildHtml({ empresa, periodo, ranking });
     await page.setContent(html, { waitUntil: "networkidle", timeout: 15000 });
     const png = await page.locator(".card").screenshot({ type: "png" });
-    res.set("Content-Type", "image/png");
-    res.send(png);
+    if (formatoBase64) {
+      res.json({ mediaBase64: png.toString("base64"), mimeType: "image/png" });
+    } else {
+      res.set("Content-Type", "image/png");
+      res.send(png);
+    }
   } catch (err) {
     console.error("Erro ao renderizar:", err);
     res.status(500).json({ error: "Falha ao gerar imagem", detalhe: String(err.message || err) });

@@ -45,6 +45,14 @@ Body (JSON):
 Resposta: `image/png` binário (1080×1350px), pronta pra mandar como mídia
 no Evolution API.
 
+Adicione `?format=base64` na URL (`POST /render?format=base64`) pra receber
+`{ "mediaBase64": "...", "mimeType": "image/png" }` em JSON em vez do PNG
+binário. Existe porque o Code node do n8n (versão com sandbox/task runner
+novo) não tem nenhuma função suportada pra converter o binário retornado
+em base64 (`this.helpers.getBinaryDataBuffer` e `$helpers.binaryToBuffer`
+falham nesse ambiente) — então o base64 é gerado aqui, uma vez só, sem
+precisar de nenhum node extra depois do HTTP Request no n8n.
+
 ### `GET /health`
 
 Retorna `{ ok: true, fila: N, ativos: N }` — útil pra healthcheck do Docker
@@ -71,15 +79,18 @@ não deve conflitar).
 ## Node HTTP Request no n8n
 
 - **Method:** POST
-- **URL:** `http://IP_DA_VPS:4000/render` (ou `http://reputaai-render-service:4000/render`
-  se o n8n estiver no mesmo `docker network` do serviço — nesse caso não
-  precisa expor a porta 4000 pra fora)
-- **Body:** JSON, "Using Fields Below" ou "Using JSON" (aqui não tem quebra
-  de linha manual no JSON, então "Using JSON" com uma expression funciona
-  bem, diferente do problema que vocês tiveram no node do WhatsApp)
-- **Response Format:** File (Binary)
+- **URL:** `http://IP_DA_VPS:4000/render?format=base64`
+- **Body:** JSON ("Using JSON" com uma expression tipo
+  `{{ { empresa: $json.empresa, periodo: $json.periodo, ranking: $json.ranking } }}`)
+- **Response Format:** padrão (JSON) — não precisa marcar "File/Binary",
+  a resposta já vem como `{ mediaBase64, mimeType }`
 - **Retry On Fail:** ative com 2–3 tentativas — mesmo sem concorrência
   travando o serviço, vale ter isso pra falhas de rede pontuais
-- Recomendo processar as empresas com **Loop Over Items (batch size 1)**
-  antes desse node, mesmo o serviço já enfileirando internamente — assim o
-  n8n também não abre dezenas de conexões HTTP simultâneas à toa.
+- **On Error: Continue (using error output)** ou "Continue Regular Output"
+  — se a empresa não teve nenhuma citação na semana, o serviço responde
+  400 de propósito; isso não deve derrubar as outras empresas do loop
+- Processe as empresas com **Loop Over Items (batch size 1)** antes desse
+  node, mesmo o serviço já enfileirando internamente — assim o n8n também
+  não abre dezenas de conexões HTTP simultâneas à toa.
+
+Implementado e validado assim no workflow "RANKINGS SEMANAIS" (n8n).
