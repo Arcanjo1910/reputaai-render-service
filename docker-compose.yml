@@ -1,0 +1,10 @@
+services:
+  render-service:
+    build: .
+    container_name: reputaai-render-service
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    environment:
+      - PORT=4000
+      - RENDER_CONCURRENCY=1
