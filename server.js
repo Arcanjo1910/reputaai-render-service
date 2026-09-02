@@ -43,7 +43,7 @@ app.use(express.json({ limit: "2mb" }));
 app.get("/health", (req, res) => res.json({ ok: true, fila: waiters.length, ativos: active }));
 
 app.post("/render", async (req, res) => {
-  const { empresa, periodo, ranking } = req.body || {};
+  const { empresa, periodo, ranking, titulo } = req.body || {};
   if (!empresa || !Array.isArray(ranking) || ranking.length === 0) {
     return res.status(400).json({ error: "empresa e ranking (array não vazio) são obrigatórios" });
   }
@@ -58,7 +58,7 @@ app.post("/render", async (req, res) => {
   try {
     const b = await getBrowser();
     page = await b.newPage({ viewport: VIEWPORT });
-    const html = buildHtml({ empresa, periodo, ranking });
+    const html = buildHtml({ empresa, periodo, ranking, titulo });
     await page.setContent(html, { waitUntil: "networkidle", timeout: 15000 });
     const png = await page.locator(".card").screenshot({ type: "png" });
     if (formatoBase64) {

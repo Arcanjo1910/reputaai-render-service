@@ -28,7 +28,7 @@ function slotHtml(pessoa, posicao) {
     </div>`;
 }
 
-function buildHtml({ empresa, periodo, ranking }) {
+function buildHtml({ empresa, periodo, ranking, titulo }) {
   const lista = Array.isArray(ranking) ? ranking : [];
   const top3 = lista.slice(0, 3);
   const resto = lista.slice(3, 10);
@@ -116,7 +116,7 @@ function buildHtml({ empresa, periodo, ranking }) {
   <div class="card">
     <div class="brand"><img src="https://www.reputaai.com.br/logo.png" alt="ReputaAI"></div>
     <div class="headline">
-      <h2>Ranking semanal de avaliações</h2>
+      <h2>${escapeHtml(titulo || "Ranking semanal de avaliações")}</h2>
       <div class="company">${escapeHtml(empresa || "")}</div>
     </div>
     <div class="content">
